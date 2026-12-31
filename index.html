@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chiroq va gaz holati</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; max-width: 500px; margin: auto; padding: 20px; background: #0b1020; color: #fff; }
+  input, select, button { width: 100%; padding: 12px; margin-bottom: 10px; font-size: 16px; border-radius: 8px; border: 1px solid #334155; }
+  button { background: #0369a1; color: #fff; cursor: pointer; }
+  li { list-style: none; padding: 12px; margin-bottom: 8px; background: #151f35; border-radius: 8px; }
+  ul { padding: 0; }
+</style>
+</head>
+<body>
+  <h1>Chiroq va gaz holati</h1>
+
+  <form id="form">
+    <select id="area" required>
+      <option>Alisher Navoiy</option>
+      <option>Amir Temur</option>
+      <option>Arabxona</option>
+      <option>Aral</option>
+      <option>Aralovul</option>
+      <option>Batosh</option>
+      <option>Beglar</option>
+      <option>Bog'ishamol</option>
+      <option>Bo'ston</option>
+      <option>Bunyodkor</option>
+      <option>Buyuk Turon</option>
+      <option>Darvozatutak</option>
+      <option>Eskianhor</option>
+      <option>G'afur G'ulom</option>
+      <option>Geolog</option>
+      <option>Gulshan</option>
+      <option>Gungon</option>
+      <option>Istiqlol</option>
+      <option>Kamandi</option>
+      <option>Kat</option>
+      <option>Komilon</option>
+      <option>Kunchiqar</option>
+      <option>Mag'zon</option>
+      <option>Mahallot</option>
+      <option>Maxsumobod</option>
+      <option>Mustaqillik</option>
+      <option>Nasaf</option>
+      <option>Navo</option>
+      <option>Navro'z</option>
+      <option>Naxshab</option>
+      <option>Neftchi</option>
+      <option>Nuriston</option>
+      <option>Oqtepa</option>
+      <option>Otchopar</option>
+      <option>Oydin</option>
+      <option>Paxtazor</option>
+      <option>Paxtazor-1</option>
+      <option>Qarliqbog'ot</option>
+      <option>Qarliqxona</option>
+      <option>Qarshi</option>
+      <option>Qavali</option>
+      <option>Qilichbek qo'rg'oncha</option>
+      <option>Qo'rg'oncha</option>
+      <option>Ravoq</option>
+      <option>Roguzar</option>
+      <option>Samarqand</option>
+      <option>Tabassum</option>
+      <option>Taraqqiyot</option>
+      <option>Temiryo'lchi</option>
+      <option>Xaramjuy</option>
+      <option>Xo'ja-xiyol</option>
+      <option>Xontepa</option>
+      <option>Xudoyzod</option>
+      <option>Yangi turmush</option>
+      <option>Zahokimaron</option>
+      <option>Zog'za</option>
+      <option>Shayxali</option>
+      <option>Shodlik</option>
+      <option>Shohbekat</option>
+      <option>Sho'rtangaz</option>
+      <option>Chaqar</option>
+      <option>Charmgar</option>
+      <option>Cho'lquvar</option>
+      
+    </select>
+    <select id="type">
+       <option value="light">Chiroq o‘chdi</option>
+       <option value="gas">Gaz yo‘q</option>
+       <option value="low">Gaz bosimi past</option>
+    </select>
+    <button>Xabar qo‘shish</button>
+  </form>
+  <input id="search" placeholder="Mahalla bo‘yicha qidirish">
+  <ul id="list"></ul>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const db = supabase.createClient("https://ylbqhxwtczuujtjfgooo.supabase.co", "sb_publishable_jtF-3LBHSKtpr8psmXWyYw_aVB06ccO");
+  const form = document.getElementById("form");
+  const list = document.getElementById("list");
+  const names = { light: "Chiroq o‘chdi", gas: "Gaz yo‘q", low: "Gaz bosimi past" };
+
+  async function show() {
+    const { data, error } = await db.from("reports")
+      .select("*")
+      .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (error) return alert(error.message);
+
+    list.innerHTML = "";
+    data.forEach(r => {
+      const li = document.createElement("li");
+      li.textContent = `${r.area}: ${names[r.type]} (${new Date(r.created_at).toLocaleString()})`;
+      list.appendChild(li);
+    });
+  }
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const button = form.querySelector("button");
+    button.disabled = true;
+
+    const { error } = await db.from("reports").insert({
+      area: document.getElementById("area").value.trim(),
+      type: document.getElementById("type").value
+    });
+
+    if (error) {
+    button.disabled = false;
+    return alert(error.message);
+  }
+
+  form.reset();
+  await show();
+  setTimeout(() => button.disabled = false, 30000);
+  });
+
+  show();
+    document.getElementById("search").addEventListener("input", e => {
+    const word = e.target.value.toLowerCase();
+    list.querySelectorAll("li").forEach(li => {
+      li.style.display = li.textContent.toLowerCase().includes(word) ? "" : "none";
+    });
+  });
+</script>
+</body>
+</html>
